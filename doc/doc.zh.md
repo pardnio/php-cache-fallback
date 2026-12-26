@@ -1,6 +1,6 @@
 # php-cache-fallback - 技術文件
 
-最後更新：2026-10-25
+最後更新：2026-12-26
 
 > 返回 [README](./README.zh.md)
 
@@ -16,9 +16,10 @@
 ### 使用 Composer
 
 ```bash
-composer require pardnchiu/cache
-composer require pardnchiu/redis-cli
+composer require pardnchiu/cache:dev-main pardnchiu/redis-cli
 ```
+
+請照上面使用 `dev-main`。1.0.0 版在 Redis 無法使用時會以 `Call to undefined function PD\get_path()` 停止。Composer 會提示兩個套件已標為 abandoned，但仍會完成安裝。
 
 ### 從原始碼
 
@@ -55,7 +56,7 @@ use pardnchiu\RDB;
 
 $cache = new Cache(new RDB());
 
-$key = $_SERVER["REQUEST_URI"];
+$key = 'page:products';
 $html = $cache->get($key);
 
 if ($html === null || $html === false) {
@@ -67,7 +68,9 @@ if ($html === null || $html === false) {
 echo $html;
 ```
 
-Redis 斷線時 `RDB::isConnected()` 回傳 `false`，同一段程式自動改走檔案快取。
+無法連上 Redis 時 `RDB::isConnected()` 回傳 `false`，同一段程式自動改走檔案快取。Redis 若在請求途中停止，`RDB` 會拋出 `RedisException`。
+
+快取目錄位於 document root 之下，請在網頁伺服器中禁止存取 `/storage/`。
 
 ### 進階：處理寫入失敗與排程清理
 
@@ -112,10 +115,10 @@ $_SERVER["DOCUMENT_ROOT"] = '/var/www/html';
 
 | 方法 | 簽章 | 說明 |
 |------|------|------|
-| 建構子 | `__construct($REDIS_CLIENT = null)` | 注入 Redis 客戶端；每次讀寫都會呼叫其 `isConnected()`，因此必須傳入物件 |
-| `get` | `get(string $page): mixed` | Redis 模式回傳客戶端 `get(1, md5($page))` 的結果；檔案模式回傳內容，不存在、過期或目錄不可用時回傳 `null` |
-| `set` | `set(string $page, string $content, int $expire): ?string` | 壓縮 HTML 後寫入，`$expire` 為秒數；回傳壓縮後內容，檔案目錄不可用時回傳 `null` |
-| `clean` | `clean(): void` | 刪除快取目錄中所有過期的 JSON 檔；Redis 項目不受影響 |
+| 建構子 | `new Cache($REDIS_CLIENT = null)` | 注入 Redis 客戶端；每次讀寫都會呼叫其 `isConnected()`，因此必須傳入物件 |
+| `get` | `get($page)` | Redis 模式回傳客戶端 `get(1, md5($page))` 的結果；檔案模式回傳內容，不存在、過期或目錄不可用時回傳 `null` |
+| `set` | `set($page, $content, $expire)` | 壓縮 HTML 後寫入，`$expire` 為秒數；回傳壓縮後內容，檔案目錄不可用時回傳 `null` |
+| `clean` | `clean()` | 刪除快取目錄中所有過期的 JSON 檔；Redis 項目不受影響 |
 
 ### 寫入前壓縮規則
 

@@ -1,9 +1,12 @@
-最後更新：2026-10-25
+最後更新：2026-12-26
 
 > [!NOTE]
-> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成，英文版請參閱 [這裡](../README.md)。
+> 此 README 由 [SKILL](https://github.com/agenvoy/skill-readme-generate) 生成。
 
----
+> [!WARNING]
+> **已於 2026-10-30 封存。** php-cache-fallback 不再維護，最終版本為 `1.0.0`；套件仍保留在 Packagist，但不再發布新功能、錯誤修正或安全性更新，也不再受理 issue 與 pull request。
+
+***
 
 <p align="center">
 <strong>REDIS WHEN IT'S UP, FILES WHEN IT'S DOWN!</strong>
@@ -11,10 +14,15 @@
 
 <p align="center">
 <a href="https://packagist.org/packages/pardnchiu/cache"><img src="https://img.shields.io/packagist/v/pardnchiu/cache?include_prereleases&style=for-the-badge" alt="Packagist"></a>
+<a href="https://packagist.org/packages/pardnchiu/cache"><img src="https://img.shields.io/packagist/dt/pardnchiu/cache?include_prereleases&style=for-the-badge" alt="Downloads"></a>
 <a href="https://packagist.org/packages/pardnchiu/cache"><img src="https://img.shields.io/packagist/l/pardnchiu/cache?include_prereleases&style=for-the-badge" alt="License"></a>
 </p>
 
----
+<p align="center">
+<a href="../README.md">English</a> · <strong>繁體中文</strong> · <a href="./README.ja.md">日本語</a> · <a href="./README.ko.md">한국어</a> · <a href="https://php-cache-fallback.pardn.io/zh/">文件</a>
+</p>
+
+***
 
 > PHP 快取函式庫，具備 Redis 優先儲存、自動檔案備援與內建 HTML 壓縮
 
@@ -27,7 +35,7 @@
 
 ## 功能特點
 
-> `composer require pardnchiu/cache` · [完整文件](./doc.zh.md)
+> `composer require pardnchiu/cache:dev-main pardnchiu/redis-cli` · [完整文件](./doc.zh.md)
 
 - **Redis 優先、檔案備援** — Redis 連線可用時讀寫 Redis，斷線時自動改用網站根目錄下的 JSON 檔案快取，服務不中斷。
 - **內建過期機制** — 檔案快取記錄到期時間，讀取時發現過期即刪檔並回傳空值；Redis 端則交由 EXPIRE 處理。
@@ -57,9 +65,9 @@ graph TB
 Just [open an issue](https://github.com/pardnio/php-cache-fallback/issues/new) to share an idea.
 
 <a href="https://github.com/pardnio/php-cache-fallback/graphs/contributors">
-  <img src="https://contrib.rocks/image?repo=pardnio/php-cache-fallback&cache_bust=2026-10-25" alt="php-cache-fallback contributors" />
+  <img src="https://contrib.rocks/image?repo=pardnio/php-cache-fallback&cache_bust=2026-12-26" alt="php-cache-fallback contributors" />
 </a>
 
----
+***
 
 ©️ 2024 [邱敬幃 Pardn Chiu](https://www.linkedin.com/in/pardnchiu)

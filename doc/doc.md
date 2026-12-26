@@ -1,6 +1,6 @@
 # php-cache-fallback - Documentation
 
-Last updated: 2026-10-25
+Last updated: 2026-12-26
 
 > Back to [README](../README.md)
 
@@ -16,9 +16,10 @@ Last updated: 2026-10-25
 ### Using Composer
 
 ```bash
-composer require pardnchiu/cache
-composer require pardnchiu/redis-cli
+composer require pardnchiu/cache:dev-main pardnchiu/redis-cli
 ```
+
+Use `dev-main` as shown. Release 1.0.0 stops with `Call to undefined function PD\get_path()` when Redis is not available. Composer reports both packages as abandoned and still installs them.
 
 ### From Source
 
@@ -55,7 +56,7 @@ use pardnchiu\RDB;
 
 $cache = new Cache(new RDB());
 
-$key = $_SERVER["REQUEST_URI"];
+$key = 'page:products';
 $html = $cache->get($key);
 
 if ($html === null || $html === false) {
@@ -67,7 +68,9 @@ if ($html === null || $html === false) {
 echo $html;
 ```
 
-When Redis is down, `RDB::isConnected()` returns `false` and the same code switches to the file cache.
+When Redis cannot be reached, `RDB::isConnected()` returns `false` and the same code switches to the file cache. If Redis stops during a request, `RDB` throws a `RedisException`.
+
+The cache directory is inside the document root, so block access to `/storage/` in the web server.
 
 ### Advanced: Write Failures and Scheduled Cleanup
 
@@ -112,10 +115,10 @@ $_SERVER["DOCUMENT_ROOT"] = '/var/www/html';
 
 | Method | Signature | Description |
 |--------|-----------|-------------|
-| Constructor | `__construct($REDIS_CLIENT = null)` | Injects the Redis client; every read and write calls its `isConnected()`, so an object must be passed |
-| `get` | `get(string $page): mixed` | Redis mode returns the client's `get(1, md5($page))`; file mode returns the content, or `null` when missing, expired, or the directory is unusable |
-| `set` | `set(string $page, string $content, int $expire): ?string` | Minifies and stores the content for `$expire` seconds; returns the minified content, or `null` when the file directory is unusable |
-| `clean` | `clean(): void` | Deletes every expired JSON file in the cache directory; Redis entries are untouched |
+| Constructor | `new Cache($REDIS_CLIENT = null)` | Injects the Redis client; every read and write calls its `isConnected()`, so an object must be passed |
+| `get` | `get($page)` | Redis mode returns the client's `get(1, md5($page))`; file mode returns the content, or `null` when missing, expired, or the directory is unusable |
+| `set` | `set($page, $content, $expire)` | Minifies and stores the content for `$expire` seconds; returns the minified content, or `null` when the file directory is unusable |
+| `clean` | `clean()` | Deletes every expired JSON file in the cache directory; Redis entries are untouched |
 
 ### Minification Rules
 
